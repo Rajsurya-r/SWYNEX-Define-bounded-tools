@@ -1,0 +1,32 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets & local environment files (never commit)
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+secrets.*
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Personal, unrelated, and local duplicate files (keep out of public GitHub repo)
+SWYNEX_Offer_Letter_*.pdf
+Screenshot *.png
+AGENT_WORKFLOW_RULES.md
+ReelTest/
+/data-dictionary.csv
+/mock-input.json
+/practice-data.csv
+/validation-template.csv
+/task-brief.pdf
+/submission-checklist.pdf

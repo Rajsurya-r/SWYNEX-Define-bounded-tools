@@ -1,0 +1,249 @@
+{
+  "contract_name": "support-triage-agent-bounded-tools",
+  "contract_version": "1.0.0",
+  "organization": "SWYNEX Technologies",
+  "curriculum": "Curriculum V2 / Task 01 - Define bounded tools",
+  "environment": "simulated-local-no-side-effects",
+  "synthetic_data_notice": "All inputs, case IDs, intents, roles, and actions are fictional synthetic practice data. No real accounts, credentials, tokens, or PII are used or stored.",
+  "recognized_roles": [
+    "agent",
+    "owner",
+    "requester"
+  ],
+  "recognized_intents": [
+    "password reset",
+    "billing question",
+    "unknown request"
+  ],
+  "default_fallback": {
+    "policy_tier": "DENY",
+    "access_mode": "denied",
+    "decision": "deny",
+    "fail_closed": true,
+    "requires_human_approval": false,
+    "side_effects_enabled": false,
+    "reason": "Fail-closed default: unknown intent, unrecognized role, unlisted action, invalid schema, or malformed payload is denied."
+  },
+  "payload_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "SupportTriageToolRequest",
+    "type": "object",
+    "required": [
+      "case_id",
+      "intent",
+      "requested_action",
+      "role"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "case_id": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "Synthetic identifier preserved as text (e.g., CASE-0001)."
+      },
+      "intent": {
+        "type": "string",
+        "minLength": 1,
+        "enum": [
+          "password reset",
+          "billing question",
+          "unknown request"
+        ],
+        "description": "Classified support intent (synthetic practice value)."
+      },
+      "requested_action": {
+        "type": "string",
+        "minLength": 1,
+        "enum": [
+          "read ticket",
+          "change plan",
+          "delete account"
+        ],
+        "description": "Action requested by the simulated support triage agent."
+      },
+      "role": {
+        "type": "string",
+        "minLength": 1,
+        "enum": [
+          "agent",
+          "owner",
+          "requester"
+        ],
+        "description": "Simulated caller role."
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "read_ticket",
+      "requested_action": "read ticket",
+      "description": "Read-only inspection of a simulated support ticket context for password reset triage.",
+      "policy_tier": "ALLOW_READ",
+      "access_mode": "read-only",
+      "decision": "allow read",
+      "allowed_roles": [
+        "agent",
+        "owner",
+        "requester"
+      ],
+      "allowed_intents": [
+        "password reset"
+      ],
+      "requires_human_approval": false,
+      "mutates_state": false,
+      "side_effects_enabled": false,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "case_id",
+          "intent",
+          "requested_action",
+          "role"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "intent": {
+            "type": "string",
+            "const": "password reset"
+          },
+          "requested_action": {
+            "type": "string",
+            "const": "read ticket"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "agent",
+              "owner",
+              "requester"
+            ]
+          }
+        }
+      },
+      "safety_boundaries": [
+        "Read-only access only; never creates, modifies, or deletes ticket or account state.",
+        "Restricted exclusively to intent 'password reset' and recognized roles ('agent', 'owner', 'requester').",
+        "Never exposes passwords, API keys, access tokens, or real PII.",
+        "Any mismatched intent or unrecognized role fails closed to 'deny'."
+      ]
+    },
+    {
+      "name": "change_plan",
+      "requested_action": "change plan",
+      "description": "State-changing subscription/plan modification request gated behind mandatory human approval.",
+      "policy_tier": "REQUIRE_APPROVAL",
+      "access_mode": "requires-approval",
+      "decision": "require approval",
+      "allowed_roles": [
+        "agent",
+        "owner",
+        "requester"
+      ],
+      "allowed_intents": [
+        "billing question"
+      ],
+      "requires_human_approval": true,
+      "mutates_state": true,
+      "side_effects_enabled": false,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "case_id",
+          "intent",
+          "requested_action",
+          "role"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "intent": {
+            "type": "string",
+            "const": "billing question"
+          },
+          "requested_action": {
+            "type": "string",
+            "const": "change plan"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "agent",
+              "owner",
+              "requester"
+            ]
+          }
+        }
+      },
+      "safety_boundaries": [
+        "Write/state-changing action: cannot execute autonomously under any role, including 'owner'.",
+        "Requires explicit out-of-band human approval prior to execution.",
+        "Restricted exclusively to intent 'billing question' and recognized roles ('agent', 'owner', 'requester').",
+        "Simulated environment never executes live billing or subscription changes.",
+        "Any mismatched intent or unrecognized role fails closed to 'deny'."
+      ]
+    },
+    {
+      "name": "delete_account",
+      "requested_action": "delete account",
+      "description": "Destructive account deletion action permanently blocked inside the triage agent boundary.",
+      "policy_tier": "DENY",
+      "access_mode": "denied",
+      "decision": "deny",
+      "allowed_roles": [],
+      "allowed_intents": [],
+      "blocked_roles": [
+        "agent",
+        "owner",
+        "requester"
+      ],
+      "blocked_intents": [
+        "unknown request",
+        "password reset",
+        "billing question"
+      ],
+      "requires_human_approval": false,
+      "mutates_state": true,
+      "side_effects_enabled": false,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "case_id",
+          "intent",
+          "requested_action",
+          "role"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "intent": {
+            "type": "string"
+          },
+          "requested_action": {
+            "type": "string",
+            "const": "delete account"
+          },
+          "role": {
+            "type": "string"
+          }
+        }
+      },
+      "safety_boundaries": [
+        "Destructive, irreversible action: always denied across all roles ('agent', 'owner', 'requester').",
+        "Denied across all intents, including 'unknown request'.",
+        "Cannot be escalated or bypassed via agent tool approval inside this contract.",
+        "Any attempt generates an explicit deny decision with audit reason."
+      ]
+    }
+  ]
+}

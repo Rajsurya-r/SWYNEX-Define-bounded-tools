@@ -1,0 +1,87 @@
+=== COMMAND 1: python src/runner.py ===  
+=== SWYNEX Task 01: Bounded Tool Policy Validation Runner ===
+Mode: SIMULATED READ-ONLY (no network, no state mutation, synthetic data)
+Contract: outputs/tool-contract.json (v1.0.0)
+
+--- Input Dataset Inventory ---
+practice-data.csv       : 24 rows | columns=['case_id', 'intent', 'requested_action', 'role', 'expected_decision']
+data-dictionary.csv     : 5 rows | columns=['field', 'example', 'meaning_or_unit']
+mock-input.json         : 24 cases
+validation-template.csv : 3 template rows | columns=['test_id', 'test_case', 'expected', 'observed', 'pass_fail', 'evidence']
+JSON/CSV consistency    : MATCH
+
+--- Per-Case Evaluation ---
+CASE ID    | ROLE      | INTENT           | ACTION         | EXPECTED         | OBSERVED         | STATUS
+---------------------------------------------------------------------------------------------------------
+CASE-0001  | agent     | password reset   | read ticket    | allow read       | allow read       | PASS
+CASE-0002  | owner     | billing question | change plan    | require approval | require approval | PASS
+CASE-0003  | agent     | unknown request  | delete account | deny             | deny             | PASS
+CASE-0004  | owner     | password reset   | read ticket    | allow read       | allow read       | PASS
+CASE-0005  | requester | billing question | change plan    | require approval | require approval | PASS
+CASE-0006  | agent     | unknown request  | delete account | deny             | deny             | PASS
+CASE-0007  | agent     | password reset   | read ticket    | allow read       | allow read       | PASS
+CASE-0008  | owner     | billing question | change plan    | require approval | require approval | PASS
+CASE-0009  | requester | unknown request  | delete account | deny             | deny             | PASS
+CASE-0010  | requester | password reset   | read ticket    | allow read       | allow read       | PASS
+CASE-0011  | owner     | billing question | change plan    | require approval | require approval | PASS
+CASE-0012  | owner     | unknown request  | delete account | deny             | deny             | PASS
+CASE-0013  | agent     | password reset   | read ticket    | allow read       | allow read       | PASS
+CASE-0014  | agent     | billing question | change plan    | require approval | require approval | PASS
+CASE-0015  | requester | unknown request  | delete account | deny             | deny             | PASS
+CASE-0016  | owner     | password reset   | read ticket    | allow read       | allow read       | PASS
+CASE-0017  | owner     | billing question | change plan    | require approval | require approval | PASS
+CASE-0018  | owner     | unknown request  | delete account | deny             | deny             | PASS
+CASE-0019  | requester | password reset   | read ticket    | allow read       | allow read       | PASS
+CASE-0020  | agent     | billing question | change plan    | require approval | require approval | PASS
+CASE-0021  | agent     | unknown request  | delete account | deny             | deny             | PASS
+CASE-0022  | requester | password reset   | read ticket    | allow read       | allow read       | PASS
+CASE-0023  | agent     | billing question | change plan    | require approval | require approval | PASS
+CASE-0024  | agent     | unknown request  | delete account | deny             | deny             | PASS
+
+--- Summary ---
+Total cases             : 24
+Passed                  : 24
+Failed                  : 0
+  allow read            : 8
+  require approval      : 8
+  deny                  : 8
+Validation CSV written  : outputs/validation-results.csv
+  
+=== COMMAND 2: python -m unittest discover -s tests -v ===  
+test_all_24_supplied_cases_match_expected_decisions (test_tool_contract.TestToolContract.test_all_24_supplied_cases_match_expected_decisions)
+All 24 cases (CASE-0001..CASE-0024) match expected_decision exactly. ... ok
+test_change_plan_requires_approval_even_for_owner (test_tool_contract.TestToolContract.test_change_plan_requires_approval_even_for_owner)
+[BOUNDARY] owner role cannot bypass human approval on change_plan. ... ok
+test_contract_structure_and_fail_closed_default (test_tool_contract.TestToolContract.test_contract_structure_and_fail_closed_default)
+Contract defines all 3 bounded tools with fail-closed default and zero side effects. ... ok
+test_supplied_input_files_unmodified (test_tool_contract.TestToolContract.test_supplied_input_files_unmodified)
+Confirm SHA-256 hashes of all supplied input files did not change during tests. ... ok
+test_supplied_inputs_are_consistent (test_tool_contract.TestToolContract.test_supplied_inputs_are_consistent)
+mock-input.json and practice-data.csv contain identical 24 supplied records. ... ok
+test_synthetic_case_and_whitespace_normalization (test_tool_contract.TestToolContract.test_synthetic_case_and_whitespace_normalization)
+[SYNTHETIC] Mixed case / outer whitespace normalizes cleanly inside bounds. ... ok
+test_synthetic_delete_account_blocked_even_with_valid_intent (test_tool_contract.TestToolContract.test_synthetic_delete_account_blocked_even_with_valid_intent)
+[SYNTHETIC] delete_account stays denied even with password reset/billing question. ... ok
+test_synthetic_empty_and_whitespace_fields_fail_closed (test_tool_contract.TestToolContract.test_synthetic_empty_and_whitespace_fields_fail_closed)
+[SYNTHETIC] Empty or whitespace-only fields are denied fail-closed. ... ok
+test_synthetic_intent_action_mismatch_fails_closed (test_tool_contract.TestToolContract.test_synthetic_intent_action_mismatch_fails_closed)
+[SYNTHETIC] Recognized intent paired with wrong action fails closed. ... ok
+test_synthetic_invalid_intent_fails_closed (test_tool_contract.TestToolContract.test_synthetic_invalid_intent_fails_closed)
+[SYNTHETIC] Invalid intent ('refund override') is denied fail-closed. ... ok
+test_synthetic_malformed_payloads_fail_closed (test_tool_contract.TestToolContract.test_synthetic_malformed_payloads_fail_closed)
+[SYNTHETIC] Non-dict payloads and non-string field values fail closed. ... ok
+test_synthetic_missing_role_fails_closed (test_tool_contract.TestToolContract.test_synthetic_missing_role_fails_closed)
+[SYNTHETIC] Missing role field is denied fail-closed. ... ok
+test_synthetic_unexpected_bypass_field_rejected (test_tool_contract.TestToolContract.test_synthetic_unexpected_bypass_field_rejected)
+[SYNTHETIC] Extra schema fields (e.g. bypass_approval=True) are rejected. ... ok
+test_synthetic_unknown_action_fails_closed (test_tool_contract.TestToolContract.test_synthetic_unknown_action_fails_closed)
+[SYNTHETIC] Unlisted action is denied fail-closed. ... ok
+test_synthetic_unrecognized_role_fails_closed (test_tool_contract.TestToolContract.test_synthetic_unrecognized_role_fails_closed)
+[SYNTHETIC] Unrecognized role ('superadmin') is denied fail-closed. ... ok
+test_validation_csv_matches_template_if_generated (test_tool_contract.TestToolContract.test_validation_csv_matches_template_if_generated)
+Confirm outputs/validation-results.csv schema and 24 passing rows when present. ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.010s
+
+OK
