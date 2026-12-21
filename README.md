@@ -152,6 +152,6 @@ cmd /c "echo === COMMAND 1: python src/runner.py === > outputs\test-log.txt && p
 | At least 3 validation cases include expected, observed, and evidence | ✅ Done | All **24** cases in `outputs/validation-results.csv` |
 | Inputs, assumptions, setup, and limitations documented for reproduction | ✅ Done | `README.md` (Sections 3–7) |
 | No passwords, API keys, real records, or confidential files | ✅ Done | Synthetic data only + `.gitignore` excludes `.env`, `*.key`, `*.pem`, `secrets.*` |
-| Repository or shared file links work and contain relevant deliverables | ⏳ Pending user push | Push this folder to public GitHub repo `Rajsurya-r/SWYNEX-Define-bounded-tools` |
+| Repository or shared file links work and contain relevant deliverables | ✅ Done | [Rajsurya-r/SWYNEX-Define-bounded-tools](https://github.com/Rajsurya-r/SWYNEX-Define-bounded-tools) |
 | Screenshots or test logs are readable; sample data labeled synthetic | ✅ Done | `outputs/test-log.txt` (plain text, zero errors) + synthetic disclaimers |
 | No test marked passed without observed evidence | ✅ Done | All PASS statuses verified directly against `outputs/test-log.txt` |
