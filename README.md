@@ -64,7 +64,7 @@ Original supplied input files live untouched under `inputs/` (verified unmodifie
 | `inputs/mock-input.json` | 24 objects | JSON array (`CASE-0001` through `CASE-0024`) | Primary synthetic evaluation suite fed into `src/runner.py`. |
 | `inputs/validation-template.csv` | 3 template rows | `['test_id', 'test_case', 'expected', 'observed', 'pass_fail', 'evidence']` | Schema template (`T01` Normal input, `T02` Missing or empty input, `T03` Constraint violation) mirrored by `outputs/validation-results.csv`. |
 
-> **Note on supplied PDFs:** `task-brief.pdf` and `submission-checklist.pdf` were reviewed from the provided SWYNEX Curriculum V2 / Task 01 packet; they are mapped in Section 8 below and are not fabricated as placeholder binaries in `inputs/`.
+> **Supplied Reference PDFs:** The original task brief and submission checklist are included under [`docs/task-brief.pdf`](docs/task-brief.pdf) and [`docs/submission-checklist.pdf`](docs/submission-checklist.pdf), and mapped in Section 8 below.
 
 ---
 
@@ -145,7 +145,7 @@ cmd /c "echo === COMMAND 1: python src/runner.py === > outputs\test-log.txt && p
 | Checklist Item | Status | Evidence / Location |
 | --- | --- | --- |
 | Tool contract | ✅ Done | `outputs/tool-contract.json` & `src/tool_contract.py` |
-| Working files open successfully; input and output files identifiable | ✅ Done | `inputs/`, `src/`, `tests/`, `outputs/` |
+| Working files open successfully; input and output files identifiable | ✅ Done | `docs/`, `inputs/`, `src/`, `tests/`, `outputs/`, `LICENSE` |
 | README/report describes tools, steps, assumptions and limitations | ✅ Done | `README.md` (Sections 1–7) |
 | Demonstrates defining read-only tools and approval boundaries | ✅ Done | `read_ticket` (`read-only`), `change_plan` (`requires-approval`), `delete_account` (`denied`) |
 | Required output present: Tool contract | ✅ Done | `outputs/tool-contract.json` |
@@ -155,3 +155,11 @@ cmd /c "echo === COMMAND 1: python src/runner.py === > outputs\test-log.txt && p
 | Repository or shared file links work and contain relevant deliverables | ✅ Done | [Rajsurya-r/SWYNEX-Define-bounded-tools](https://github.com/Rajsurya-r/SWYNEX-Define-bounded-tools) |
 | Screenshots or test logs are readable; sample data labeled synthetic | ✅ Done | `outputs/test-log.txt` (plain text, zero errors) + synthetic disclaimers |
 | No test marked passed without observed evidence | ✅ Done | All PASS statuses verified directly against `outputs/test-log.txt` |
+
+---
+
+## 9. License
+
+The source code, policy engine, validation runner, and tests in this repository are licensed under the **MIT License** — see [LICENSE](LICENSE).
+
+Supplied reference documents in docs/ (	ask-brief.pdf, submission-checklist.pdf) remain the property of SWYNEX Technologies; all datasets in inputs/ are fictional synthetic practice data.
